@@ -1,0 +1,9 @@
+// Cloudflare Workers static assets: `npm run build && npx wrangler deploy` (needs a Cloudflare login).
+{
+  "name": "motiontally",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist/motiontally/browser",
+    "not_found_handling": "single-page-application",
+  },
+}

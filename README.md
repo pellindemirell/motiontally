@@ -1,89 +1,128 @@
 # MotionTally
 
-Kamerayla biceps curl tekrarlarını tarayıcıda sayan, sunucusuz bir web uygulaması.
+[![CI](https://github.com/pellindemirell/motiontally/actions/workflows/ci.yml/badge.svg)](https://github.com/pellindemirell/motiontally/actions/workflows/ci.yml)
 
-> **Durum:** MVP geliştirme aşamasında. Henüz canlı demo yok ve sayım doğruluğu gerçek kayıtlarla ölçülmedi.
+**Counts biceps curls and squats from your camera or a video file, entirely in the browser.**
 
-## Ne yapar?
+[Türkçe](README.tr.md) · [Method and evaluation protocol](docs/method.md) · [Design decisions](docs/adr/)
 
-- Kamera izni ister. İzin reddedilirse, kamera bulunamazsa veya kamera meşgulse ne olduğunu açıklar.
-- Vücut iskeletini görüntü üzerine çizer ve takip edilen kolu yeşil gösterir.
-- Dirsek açısını hesaplar ve tekrarları histerezisli bir durum makinesiyle sayar.
-- Kol net görünmüyorsa (düşük güven ya da kadraj dışı) sayımı durdurup bekler.
-- Seans sonunda tekrar sayısını, süreyi, hareket aralığını ve işlenen kare hızını (FPS, p95) gösterir.
+> **Status:** MVP. There is no public demo yet, and counting accuracy has **not been measured yet**; the evaluation tooling is ready and waiting for labelled recordings (see [Evaluation](#evaluation)).
 
-Kapsam şimdilik tek egzersiz: **biceps curl**.
+## Features
 
-## Gizlilik
+- **Two exercises:** biceps curl (shoulder–elbow–wrist) and squat (hip–knee–ankle), defined as configuration, not separate code.
+- **Camera or video file:** the camera works live; a video file (or an optional bundled sample) works without a camera.
+- **Explainable counting:** a joint angle and a two-threshold state machine. Every count can be traced to an angle curve.
+- **Honest about uncertainty:** when the joint is not clearly visible or leaves the frame, counting pauses and says why.
+- **Session summary:** reps, duration, range of motion, processed frame rate and p95 inference time.
+- **Turkish and English UI**, optional spoken rep counts, keyboard-accessible controls, automated WCAG 2.1 AA checks.
 
-- Görüntü tarayıcıda işlenir; uygulamanın sunucusu yoktur ve görüntü kaydedilmez.
-- Model ve WASM dosyaları uygulamayla birlikte, aynı adresten sunulur. Uçtan uca test, seans boyunca başka bir adrese istek gitmediğini kontrol eder.
-- MediaPipe'ın [gizlilik bildirimi](https://goo.gle/mediapipe-privacy), kütüphanenin Google'a performans ve kullanım metrikleri gönderebileceğini söylüyor. Testlerimizde böyle bir istek gözlenmedi; yine de yayın öncesinde bu durum yeniden kontrol edilmeli.
-- Bu uygulama tıbbi bir araç değildir; form değerlendirmesi veya sakatlanma teşhisi yapmaz.
+## Privacy by design
 
-## Nasıl çalışır?
+- Video never leaves the device. The model and WASM are served from the app's own origin, and the page's Content-Security-Policy (`connect-src 'self'`) makes the browser **refuse any request to another origin**.
+- An end-to-end test runs a full session and asserts that no request goes anywhere else, and that a cross-origin request is blocked by the policy.
+- Nothing is stored. Evaluation keeps only joint-angle traces, never pixels.
+- This is not a medical or coaching tool; it does not judge form or injury risk.
 
-```text
-Kamera → MediaPipe Pose Landmarker (tarayıcıda) → kol seçimi ve görünürlük/kadraj kontrolü
-       → dirsek açısı (piksel uzayında) → histerezisli tekrar sayacı → seans özeti
+## How it works
+
+```mermaid
+flowchart LR
+  A[Camera or video file] --> B[MediaPipe Pose Landmarker<br/>33 landmarks, in browser]
+  B --> C[Limb selection<br/>visibility ≥ 0.5, inside frame]
+  C -->|visible| D[Joint angle<br/>in pixel space]
+  C -->|not visible| W[Pause: wait]
+  D --> E[Hysteresis counter<br/>extended → flexed → extended]
+  E --> F[Session summary]
 ```
 
-| Parça | Dosya | Kaynak |
+A rep is **extended → flexed → extended**. The gap between the two thresholds (curl: 50°/150°, squat: 100°/160°) means jitter around one threshold never adds a rep. Angles are computed in pixel space, so 4:3 and 16:9 video do not distort them. Video files are sampled at a fixed 30 fps with video-time timestamps, so the same file gives the same result on any device.
+
+| Part | Where | Origin |
 |---|---|---|
-| Poz tespiti (33 eklem noktası) | `@mediapipe/tasks-vision`, `public/models/pose_landmarker_lite.task` | Hazır model (Google MediaPipe) |
-| Kol seçimi, kadraj kontrolü, açı, tekrar sayacı | `src/app/curl-counter.ts` | Bu projede yazıldı |
-| Kamera, çizim, arayüz ve ölçüm | `src/app/app.ts`, `app.html` | Bu projede yazıldı |
+| Pose estimation | `@mediapipe/tasks-vision`, `public/models/pose_landmarker_lite.task` | Pre-trained model by Google MediaPipe |
+| Limb selection, angle, counter | [`rep-counter.ts`](frontend/src/app/rep-counter.ts) | Written for this project |
+| Metrics and threshold tuning | [`metrics.ts`](frontend/src/app/metrics.ts), [`scripts/`](frontend/scripts/) | Written for this project |
+| Camera, video, UI, i18n | [`app.ts`](frontend/src/app/app.ts), [`i18n.ts`](frontend/src/app/i18n.ts) | Written for this project |
 
-**Sayım kuralı:** Dirsek açısı 150°'nin üstüne çıkınca kol "açık", 50°'nin altına inince "bükülü" kabul edilir. Açık → bükülü → açık döngüsü bir tekrar sayılır. İki eşik arasındaki boşluk, eşik çevresindeki titremenin sahte tekrar üretmesini engeller. Seans kol bükülü hâlde başlarsa, kol bir kez açılmadan sayım başlamaz.
+Why it is built this way: [browser-only](docs/adr/0001-browser-only.md) · [rule-based counter](docs/adr/0002-rule-based-counter.md) · [lite model](docs/adr/0003-lite-model.md) · [fixed-rate sampling](docs/adr/0004-fixed-rate-video-sampling.md)
 
-Açı, normalize koordinatlar yerine piksel koordinatlarında hesaplanır. Böylece 4:3 veya 16:9 videoda açı bozulmaz.
+## Evaluation
 
-## Kurulum
+```bash
+cd frontend
+npm run build
+npm run eval                              # labelled clips → MAE, exact, within ±1
+npm run tune -- eval-results/<run>.json   # tune thresholds on train, report on test
+```
 
-Gereken: Node.js 22.22.3 veya üstü.
+How to prepare the data is described in [`eval-data/README.md`](frontend/eval-data/README.md). The protocol (participant-level train/test split, metrics, subgroup analysis) is in [`docs/method.md`](docs/method.md).
+
+| Exercise | Test clips | MAE (reps) | Exact | Within ±1 |
+|---|---:|---:|---:|---:|
+| Biceps curl | — | *not measured yet* | — | — |
+| Squat | — | *not measured yet* | — | — |
+
+**Runtime:** the only measurement so far comes from a GPU-less cloud container (headless Chromium, CPU): 4.5 FPS, p95 198 ms. It does not represent real devices; per-device numbers will be added.
+
+## Getting started
+
+Requires Node.js 22.22.3 or later.
 
 ```bash
 cd frontend
 npm ci
-npm start          # http://localhost:4200
+npm start            # http://localhost:4200
 ```
 
-Kamera yalnızca `localhost` veya HTTPS üzerinde çalışır.
+The camera only works on `localhost` or HTTPS. To show the "Try the sample video" button, place a video at `frontend/public/samples/demo.mp4` (only with the consent of the person in it).
 
-## Testler
+## Quality checks
 
 ```bash
 cd frontend
-npm test                                 # birim testleri (Vitest)
-npm run build                            # production build
-npx playwright install chromium          # ilk seferde
-npm run e2e                              # uçtan uca testler (Playwright)
+npm run lint                     # ESLint, including template accessibility rules
+npm run format:check             # Prettier
+npm test                         # unit tests (Vitest)
+npm run test:coverage            # with coverage
+npx playwright install chromium  # once
+npm run e2e                      # end-to-end tests (Playwright + axe)
 ```
 
-- **Birim testleri (25):** açı hesabı, kol seçimi, kadraj dışı nokta, tam ve yarım tekrar, histerezis, bükülü başlangıç, düşük güvende bekleme, sıfırlama, p95 hesabı, hata mesajları.
-- **Uçtan uca testler (2):**
-  1. Chromium'un sahte kamerasıyla (içinde insan olmayan bir test deseni) tam akış: model yerelden yüklenir, sayaç bekler ve 0'da kalır, "Bitir"den sonra kamera kapanır ve dışarıya hiç istek gitmez.
-  2. Kamera izni reddedildiğinde doğru mesaj gösterilir. Headless tarayıcı gerçek izin penceresi gösteremediği için ret test içinde taklit edilir.
+- **Unit tests:** angle maths, limb selection and frame checks, full, half and jittery reps, a flexed start, pausing, every exercise definition, metrics, threshold search, label parsing, error messages, language switching. Coverage of the counting core is 98–100%.
+- **End-to-end tests:** a camera session with Chromium's fake camera, a video file processed to the end, an unplayable file, a denied permission, language switching, WCAG 2.1 AA checks with axe, and the Content-Security-Policy.
+- **CI** (GitHub Actions) runs all of the above plus a Lighthouse audit on every push; Dependabot keeps dependencies current.
 
-GitHub Actions her push'ta ve PR'da bu adımların hepsini çalıştırır (`.github/workflows/ci.yml`).
+## Project structure
 
-## Ölçümler
+```text
+frontend/
+  src/app/rep-counter.ts   counting core (pure, no DOM)
+  src/app/metrics.ts       evaluation metrics, threshold search, label parsing
+  src/app/app.ts           camera/video sources, MediaPipe, drawing, UI state
+  src/app/i18n.ts          Turkish and English strings
+  scripts/eval.mjs         runs labelled clips through the real app
+  scripts/tune.mjs         tunes thresholds on train, reports on test
+  e2e/                     Playwright tests and a synthetic video fixture
+  eval-data/               evaluation data instructions (videos are git-ignored)
+  wrangler.jsonc           Cloudflare Workers static-assets deployment
+docs/
+  method.md                method, evaluation protocol, limitations, ethics
+  adr/                     architecture decision records
+```
 
-| Metrik | Koşul | Değer | Tarih |
-|---|---|---|---|
-| Tekrar sayım hatası (elle sayılan tekrarla fark) | Gerçek egzersiz kayıtları | **Henüz ölçülmedi** | — |
-| İşlenen kare hızı | GPU'suz bulut konteyneri, headless Chromium, sahte kamera, CPU | 4,5 FPS · p95 198 ms | 8 Aralık 2026 |
+## Limitations
 
-İkinci satır, gerçek bir cihazı temsil etmez; yalnızca ölçüm altyapısının çalıştığını gösterir. Gerçek cihazlarda ölçmek için uygulamayı açıp bir seans tamamlamak yeterli; değerler özet ekranında görünür.
+- Thresholds are starting values that have not been tuned on real recordings yet.
+- Side or oblique views are expected to work best; front views flatten elbow and knee angles in 2D.
+- One person, one exercise per session. See [`docs/method.md`](docs/method.md#5-limitations) for more.
 
-## Sınırlamalar
+## Deployment
 
-- Tek kişi, tek egzersiz (biceps curl). Kol yandan ya da çapraz açıdan görünmeli.
-- Eşikler (50° ve 150°) varsayılan değerlerdir; gerçek kayıtlarla henüz ayarlanmadı.
-- Sayım doğruluğu henüz ölçülmedi.
+The build is a set of static files. With a Cloudflare account: `cd frontend && npm run build && npx wrangler deploy` (configuration in [`wrangler.jsonc`](frontend/wrangler.jsonc), SPA fallback included).
 
-## Üçüncü taraf bileşenler
+## Third-party components and license
 
-- [MediaPipe Tasks Vision](https://www.npmjs.com/package/@mediapipe/tasks-vision) 1.3.0: Apache License 2.0.
-- [Pose Landmarker (lite) modeli](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker): Google MediaPipe. `float16/1` sürümünden indirildi; SHA-256: `59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a`. Lisans koşulları model kartından yayın öncesinde doğrulanmalıdır.
+- [MediaPipe Tasks Vision](https://www.npmjs.com/package/@mediapipe/tasks-vision) 1.3.0 and the Pose Landmarker lite model: Apache License 2.0 (license confirmed in the model card). Details in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 - [Angular](https://angular.dev) 22: MIT.
+- The project's own license has not been chosen yet.

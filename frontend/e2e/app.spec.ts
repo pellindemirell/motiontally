@@ -93,3 +93,25 @@ test('switches language and has no accessibility violations', async ({ page }) =
   await expect(page.getByRole('button', { name: 'Start camera' })).toBeVisible();
   await expectNoA11yViolations(page);
 });
+
+test('content security policy blocks requests to other origins', async ({ page }) => {
+  const violations: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error' && m.text().includes('Content Security Policy'))
+      violations.push(m.text());
+  });
+  await page.goto('/');
+  const result = await page.evaluate(() =>
+    fetch('https://example.com/').then(
+      () => 'sent',
+      () => 'blocked',
+    ),
+  );
+  expect(result).toBe('blocked');
+  // Blocked by the policy itself, not just by a network failure.
+  expect(violations.some((v) => v.includes('example.com'))).toBe(true);
+  // The app itself (model, WASM, styles) must load without tripping the policy.
+  await page.getByTestId('file-input').setInputFiles(noPersonVideo);
+  await expect(page.getByTestId('summary-reps')).toHaveText('0', { timeout: 45_000 });
+  expect(violations.filter((v) => !v.includes('example.com'))).toEqual([]);
+});
