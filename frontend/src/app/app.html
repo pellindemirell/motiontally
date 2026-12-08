@@ -2,7 +2,12 @@
   <header>
     <div class="title">
       <h1>MotionTally</h1>
-      <button type="button" class="link" (click)="toggleLang()" [attr.lang]="lang() === 'tr' ? 'en' : 'tr'">
+      <button
+        type="button"
+        class="link"
+        (click)="toggleLang()"
+        [attr.lang]="lang() === 'tr' ? 'en' : 'tr'"
+      >
         {{ t().switchLang }}
       </button>
     </div>
@@ -16,7 +21,13 @@
           <legend>{{ t().exercise }}</legend>
           @for (id of exerciseIds; track id) {
             <label class="choice">
-              <input type="radio" name="exercise" [value]="id" [checked]="exercise() === id" (change)="exercise.set(id)" />
+              <input
+                type="radio"
+                name="exercise"
+                [value]="id"
+                [checked]="exercise() === id"
+                (change)="exercise.set(id)"
+              />
               {{ t().exercises[id] }}
             </label>
           }
@@ -28,11 +39,22 @@
         </label>
         <div class="actions">
           <button type="button" (click)="startCamera()">{{ t().startCamera }}</button>
-          <button type="button" class="secondary" (click)="fileInput.click()">{{ t().chooseVideo }}</button>
+          <button type="button" class="secondary" (click)="fileInput.click()">
+            {{ t().chooseVideo }}
+          </button>
           @if (sampleAvailable()) {
-            <button type="button" class="secondary" (click)="startSample()">{{ t().trySample }}</button>
+            <button type="button" class="secondary" (click)="startSample()">
+              {{ t().trySample }}
+            </button>
           }
-          <input #fileInput type="file" accept="video/*" hidden (change)="onFileChosen($event)" data-testid="file-input" />
+          <input
+            #fileInput
+            type="file"
+            accept="video/*"
+            hidden
+            (change)="onFileChosen($event)"
+            data-testid="file-input"
+          />
         </div>
         <p class="note">{{ t().privacy }}</p>
       </section>

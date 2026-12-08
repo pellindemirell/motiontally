@@ -35,7 +35,8 @@ const tr = {
   speed: 'İşlenen kare hızı',
   restart: 'Yeniden başla',
   errors: {
-    denied: 'Kamera izni verilmedi. Tarayıcı ayarlarından bu site için kamerayı açıp tekrar deneyin.',
+    denied:
+      'Kamera izni verilmedi. Tarayıcı ayarlarından bu site için kamerayı açıp tekrar deneyin.',
     noCamera: 'Kullanılabilir bir kamera bulunamadı. İsterseniz bir video dosyasıyla deneyin.',
     busy: 'Kamera başka bir uygulama tarafından kullanılıyor olabilir.',
     video: 'Video açılamadı. Tarayıcının oynatabildiği bir dosya (ör. MP4/H.264 veya WebM) seçin.',
@@ -78,10 +79,12 @@ const en: Strings = {
   speed: 'Processed frame rate',
   restart: 'Start again',
   errors: {
-    denied: 'Camera permission was not granted. Allow the camera for this site in your browser settings and try again.',
+    denied:
+      'Camera permission was not granted. Allow the camera for this site in your browser settings and try again.',
     noCamera: 'No usable camera was found. You can try with a video file instead.',
     busy: 'The camera may be in use by another application.',
-    video: 'The video could not be opened. Choose a file your browser can play (e.g. MP4/H.264 or WebM).',
+    video:
+      'The video could not be opened. Choose a file your browser can play (e.g. MP4/H.264 or WebM).',
     generic: 'Could not start:',
   },
 };

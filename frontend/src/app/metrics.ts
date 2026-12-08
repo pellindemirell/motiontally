@@ -45,7 +45,9 @@ export function tune(traces: Trace[], step = 5): { thresholds: Thresholds; mae: 
   for (let flexedBelow = 10; flexedBelow < 180; flexedBelow += step) {
     for (let extendedAbove = flexedBelow + step; extendedAbove <= 180; extendedAbove += step) {
       const thresholds = { flexedBelow, extendedAbove };
-      const mae = score(traces.map((t) => ({ expected: t.expected, predicted: countReps(t.angles, thresholds) }))).mae;
+      const mae = score(
+        traces.map((t) => ({ expected: t.expected, predicted: countReps(t.angles, thresholds) })),
+      ).mae;
       const gap = extendedAbove - flexedBelow;
       if (mae < best.mae || (mae === best.mae && gap > best.gap)) best = { thresholds, mae, gap };
     }
@@ -54,10 +56,16 @@ export function tune(traces: Trace[], step = 5): { thresholds: Thresholds; mae: 
 }
 
 /** Parses the labels CSV: file,exercise,reps,split[,notes]. Lines starting with # are comments. */
-export function parseLabels(csv: string): { file: string; exercise: string; reps: number; split: string }[] {
-  const lines = csv.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+export function parseLabels(
+  csv: string,
+): { file: string; exercise: string; reps: number; split: string }[] {
+  const lines = csv
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('#'));
   const [header, ...rows] = lines;
-  if (!header?.startsWith('file,exercise,reps,split')) throw new Error('labels.csv must start with: file,exercise,reps,split');
+  if (!header?.startsWith('file,exercise,reps,split'))
+    throw new Error('labels.csv must start with: file,exercise,reps,split');
   return rows.map((line, i) => {
     const [file, exercise, reps, split] = line.split(',').map((c) => c.trim());
     const n = Number(reps);

@@ -34,7 +34,8 @@ describe('tune', () => {
 
 describe('parseLabels', () => {
   it('parses rows and skips comments', () => {
-    const csv = '# demo\nfile,exercise,reps,split,notes\na.mp4,curl,10,train,side view\nb.mp4,squat,8,test\n';
+    const csv =
+      '# demo\nfile,exercise,reps,split,notes\na.mp4,curl,10,train,side view\nb.mp4,squat,8,test\n';
     expect(parseLabels(csv)).toEqual([
       { file: 'a.mp4', exercise: 'curl', reps: 10, split: 'train' },
       { file: 'b.mp4', exercise: 'squat', reps: 8, split: 'test' },

@@ -20,10 +20,17 @@ for (const exercise of [...new Set(rows.map((r) => r.exercise))]) {
     continue;
   }
   const tuned = tune(train).thresholds; // never sees the test split
-  for (const [name, t] of [['default', EXERCISES[exercise].thresholds], ['tuned', tuned]]) {
-    const on = (set) => score(set.map((r) => ({ expected: r.expected, predicted: countReps(r.angles, t) })));
-    const tr = on(train), te = on(test);
-    lines.push(`| ${exercise} | ${name} ${t.flexedBelow}°/${t.extendedAbove}° | ${tr.mae.toFixed(2)} | ${te.n ? te.mae.toFixed(2) : '—'} | ${te.n ? Math.round(te.exact * 100) + '%' : '—'} |`);
+  for (const [name, t] of [
+    ['default', EXERCISES[exercise].thresholds],
+    ['tuned', tuned],
+  ]) {
+    const on = (set) =>
+      score(set.map((r) => ({ expected: r.expected, predicted: countReps(r.angles, t) })));
+    const tr = on(train),
+      te = on(test);
+    lines.push(
+      `| ${exercise} | ${name} ${t.flexedBelow}°/${t.extendedAbove}° | ${tr.mae.toFixed(2)} | ${te.n ? te.mae.toFixed(2) : '—'} | ${te.n ? Math.round(te.exact * 100) + '%' : '—'} |`,
+    );
   }
 }
 console.log(lines.join('\n'));

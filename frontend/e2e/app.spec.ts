@@ -10,19 +10,24 @@ function trackForeignRequests(page: Page, baseURL: string): string[] {
   const foreign: string[] = [];
   page.on('request', (r) => {
     const url = r.url();
-    if (!url.startsWith(baseURL) && !url.startsWith('data:') && !url.startsWith('blob:')) foreign.push(url);
+    if (!url.startsWith(baseURL) && !url.startsWith('data:') && !url.startsWith('blob:'))
+      foreign.push(url);
   });
   return foreign;
 }
 
 async function expectNoA11yViolations(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+    .analyze();
   expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 }
 
 test('runs the camera flow locally and releases the camera on finish', async ({ baseURL }) => {
   // Chromium's built-in fake camera: a moving test pattern with no person in it.
-  const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
+  const browser = await chromium.launch({
+    args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'],
+  });
   const page = await browser.newPage({ locale: 'tr-TR' });
   const foreign = trackForeignRequests(page, baseURL!);
 
@@ -58,14 +63,19 @@ test('processes a chosen video file to the end without a camera', async ({ page,
 
 test('reports an unplayable file', async ({ page }) => {
   await page.goto('/');
-  await page.getByTestId('file-input').setInputFiles({ name: 'broken.mp4', mimeType: 'video/mp4', buffer: Buffer.from('not a video') });
+  await page.getByTestId('file-input').setInputFiles({
+    name: 'broken.mp4',
+    mimeType: 'video/mp4',
+    buffer: Buffer.from('not a video'),
+  });
   await expect(page.getByRole('alert')).toContainText('Video açılamadı', { timeout: 45_000 });
 });
 
 test('explains a denied camera permission', async ({ page }) => {
   // Headless Chromium cannot show a real prompt, so simulate the browser's denial.
   await page.addInitScript(() => {
-    navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('denied', 'NotAllowedError'));
+    navigator.mediaDevices.getUserMedia = () =>
+      Promise.reject(new DOMException('denied', 'NotAllowedError'));
   });
   await page.goto('/');
   await page.getByRole('button', { name: 'Kamerayı başlat' }).click();

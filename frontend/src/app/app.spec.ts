@@ -66,6 +66,8 @@ describe('i18n', () => {
     (el.querySelector('header button') as HTMLButtonElement).click();
     await fixture.whenStable();
     expect(el.querySelector('header p')?.textContent).not.toBe(before);
-    expect([STRINGS.tr.tagline, STRINGS.en.tagline]).toContain(el.querySelector('header p')?.textContent?.trim());
+    expect([STRINGS.tr.tagline, STRINGS.en.tagline]).toContain(
+      el.querySelector('header p')?.textContent?.trim(),
+    );
   });
 });

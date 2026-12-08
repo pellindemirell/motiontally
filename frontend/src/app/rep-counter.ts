@@ -31,15 +31,23 @@ export type ExerciseId = 'curl' | 'squat';
 // Thresholds are starting values, not yet tuned on labelled recordings (see docs/method.md).
 export const EXERCISES: Record<ExerciseId, Exercise> = {
   // Shoulder–elbow–wrist.
-  curl: { joints: { left: [11, 13, 15], right: [12, 14, 16] }, thresholds: { flexedBelow: 50, extendedAbove: 150 } },
+  curl: {
+    joints: { left: [11, 13, 15], right: [12, 14, 16] },
+    thresholds: { flexedBelow: 50, extendedAbove: 150 },
+  },
   // Hip–knee–ankle.
-  squat: { joints: { left: [23, 25, 27], right: [24, 26, 28] }, thresholds: { flexedBelow: 100, extendedAbove: 160 } },
+  squat: {
+    joints: { left: [23, 25, 27], right: [24, 26, 28] },
+    thresholds: { flexedBelow: 100, extendedAbove: 160 },
+  },
 };
 
 /** Angle at b in degrees (0 = fully folded, 180 = straight), or null if undefined. */
 export function jointAngle(a: Point, b: Point, c: Point): number | null {
-  const ax = a.x - b.x, ay = a.y - b.y;
-  const cx = c.x - b.x, cy = c.y - b.y;
+  const ax = a.x - b.x,
+    ay = a.y - b.y;
+  const cx = c.x - b.x,
+    cy = c.y - b.y;
   const lengths = Math.hypot(ax, ay) * Math.hypot(cx, cy);
   if (lengths === 0) return null;
   const cos = Math.min(1, Math.max(-1, (ax * cx + ay * cy) / lengths));

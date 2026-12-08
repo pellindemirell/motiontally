@@ -1,5 +1,13 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, effect, ElementRef, OnDestroy, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  OnDestroy,
+  signal,
+  viewChild,
+} from '@angular/core';
 import type { PoseLandmarker } from '@mediapipe/tasks-vision';
 import { defaultLang, Lang, STRINGS, Strings } from './i18n';
 import { ExerciseId, EXERCISES, jointAngle, pickLimb, Point, RepCounter } from './rep-counter';
@@ -103,7 +111,9 @@ export class App implements OnDestroy {
     effect(() => (document.documentElement.lang = this.lang()));
     // The dev server and the SPA fallback answer 200 with HTML for missing files, so check the type.
     fetch(SAMPLE_VIDEO, { method: 'HEAD' })
-      .then((r) => this.sampleAvailable.set(r.ok && !!r.headers.get('content-type')?.startsWith('video/')))
+      .then((r) =>
+        this.sampleAvailable.set(r.ok && !!r.headers.get('content-type')?.startsWith('video/')),
+      )
       .catch(() => undefined);
   }
 
@@ -175,7 +185,10 @@ export class App implements OnDestroy {
     this.landmarker?.close();
   }
 
-  private async begin(source: Source, open: (video: HTMLVideoElement) => Promise<void>): Promise<void> {
+  private async begin(
+    source: Source,
+    open: (video: HTMLVideoElement) => Promise<void>,
+  ): Promise<void> {
     this.releaseSource();
     this.state.set('loading');
     const session = this.session;
@@ -208,7 +221,10 @@ export class App implements OnDestroy {
     const { FilesetResolver, PoseLandmarker } = await import('@mediapipe/tasks-vision');
     const fileset = await FilesetResolver.forVisionTasks(new URL('wasm', document.baseURI).href);
     const options = (delegate: 'GPU' | 'CPU') => ({
-      baseOptions: { modelAssetPath: new URL('models/pose_landmarker_lite.task', document.baseURI).href, delegate },
+      baseOptions: {
+        modelAssetPath: new URL('models/pose_landmarker_lite.task', document.baseURI).href,
+        delegate,
+      },
       runningMode: 'VIDEO' as const,
       numPoses: 1,
     });
@@ -257,11 +273,14 @@ export class App implements OnDestroy {
   }
 
   private onFrame(video: HTMLVideoElement, landmarks: Point[] | undefined): void {
-    const w = video.videoWidth, h = video.videoHeight;
+    const w = video.videoWidth,
+      h = video.videoHeight;
     const limb = pickLimb(landmarks, EXERCISES[this.exercise()].joints, MIN_VISIBILITY);
     // Angles need pixel space: normalized x and y have different scales on non-square video.
     const px = (pt: Point) => ({ x: pt.x * w, y: pt.y * h });
-    const angle = limb ? jointAngle(px(limb.points[0]), px(limb.points[1]), px(limb.points[2])) : null;
+    const angle = limb
+      ? jointAngle(px(limb.points[0]), px(limb.points[1]), px(limb.points[2]))
+      : null;
 
     const before = this.counter.reps;
     this.counter.update(angle);
@@ -273,7 +292,12 @@ export class App implements OnDestroy {
     this.draw(w, h, landmarks, limb?.points);
   }
 
-  private draw(w: number, h: number, landmarks: Point[] | undefined, limb: Point[] | undefined): void {
+  private draw(
+    w: number,
+    h: number,
+    landmarks: Point[] | undefined,
+    limb: Point[] | undefined,
+  ): void {
     const canvas = this.canvas().nativeElement;
     canvas.width = w;
     canvas.height = h;
@@ -287,7 +311,13 @@ export class App implements OnDestroy {
     ctx.lineWidth = 4;
     ctx.strokeStyle = 'rgba(255,255,255,0.6)';
     // Shoulders, torso, arms and legs.
-    for (const chain of [[11, 12, 24, 23, 11], [11, 13, 15], [12, 14, 16], [23, 25, 27], [24, 26, 28]]) {
+    for (const chain of [
+      [11, 12, 24, 23, 11],
+      [11, 13, 15],
+      [12, 14, 16],
+      [23, 25, 27],
+      [24, 26, 28],
+    ]) {
       line(chain.map((i) => landmarks[i]));
     }
     if (limb) {
