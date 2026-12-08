@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- Source of social-preview.png (1200×630). Re-render with docs/assets/render.mjs. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1200px; height: 630px; font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+         background: #0f172a; color: #f8fafc; display: flex; align-items: center; padding: 64px 72px; gap: 48px; }
+  .text { flex: 1; }
+  h1 { font-size: 84px; letter-spacing: -2px; line-height: 1; }
+  p.tag { font-size: 34px; color: #cbd5e1; margin-top: 20px; line-height: 1.3; }
+  ul { list-style: none; padding: 0; margin-top: 40px; display: grid; gap: 14px; }
+  li { font-size: 26px; color: #e2e8f0; display: flex; align-items: center; gap: 14px; }
+  li::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: #22c55e; flex: none; }
+  svg { flex: none; }
+</style>
+</head>
+<body>
+  <div class="text">
+    <h1>MotionTally</h1>
+    <p class="tag">Counts curls and squats from your camera, entirely in the browser.</p>
+    <ul>
+      <li>Video never leaves the device</li>
+      <li>Explainable: joint angle + hysteresis</li>
+      <li>Reproducible evaluation pipeline</li>
+    </ul>
+  </div>
+  <svg width="420" height="460" viewBox="0 0 420 460" aria-hidden="true">
+    <!-- torso and upper arm -->
+    <line x1="140" y1="70" x2="140" y2="300" stroke="#475569" stroke-width="14" stroke-linecap="round" />
+    <circle cx="140" cy="40" r="32" fill="#475569" />
+    <!-- arm: shoulder -> elbow -> wrist (curled) -->
+    <polyline points="140,110 175,265 320,170" fill="none" stroke="#22c55e" stroke-width="16"
+              stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="140" cy="110" r="12" fill="#f8fafc" />
+    <circle cx="175" cy="265" r="12" fill="#f8fafc" />
+    <circle cx="320" cy="170" r="12" fill="#f8fafc" />
+    <!-- angle arc at the elbow -->
+    <path d="M 164 216 A 50 50 0 0 1 216 238" fill="none" stroke="#facc15" stroke-width="6" />
+    <text x="182" y="212" fill="#facc15" font-size="30" font-weight="700" font-family="system-ui, sans-serif">θ</text>
+    <!-- threshold band -->
+    <text x="40" y="410" fill="#94a3b8" font-size="24" font-family="system-ui, sans-serif">extended → flexed → extended</text>
+  </svg>
+</body>
+</html>

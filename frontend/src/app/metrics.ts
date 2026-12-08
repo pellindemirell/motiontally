@@ -55,6 +55,22 @@ export function tune(traces: Trace[], step = 5): { thresholds: Thresholds; mae: 
   return { thresholds: best.thresholds, mae: best.mae };
 }
 
+/**
+ * Ablation baseline: the best single threshold (a 1° band, i.e. no real hysteresis).
+ * Shows how much the hysteresis gap itself contributes.
+ */
+export function tuneSingle(traces: Trace[]): { thresholds: Thresholds; mae: number } {
+  let best = { thresholds: { flexedBelow: 0, extendedAbove: 1 }, mae: Infinity };
+  for (let t = 10; t <= 175; t++) {
+    const thresholds = { flexedBelow: t - 0.5, extendedAbove: t + 0.5 };
+    const mae = score(
+      traces.map((tr) => ({ expected: tr.expected, predicted: countReps(tr.angles, thresholds) })),
+    ).mae;
+    if (mae < best.mae) best = { thresholds, mae };
+  }
+  return best;
+}
+
 /** Parses the labels CSV: file,exercise,reps,split[,notes]. Lines starting with # are comments. */
 export function parseLabels(
   csv: string,

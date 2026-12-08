@@ -1,4 +1,5 @@
-import { parseLabels, score, tune } from './metrics';
+import { parseLabels, score, tune, tuneSingle } from './metrics';
+import { countReps } from './rep-counter';
 
 describe('score', () => {
   it('computes MAE, exact and within-one rates', () => {
@@ -29,6 +30,24 @@ describe('tune', () => {
   it('prefers the widest hysteresis gap among equally good thresholds', () => {
     const { thresholds } = tune([deep]);
     expect(thresholds.extendedAbove - thresholds.flexedBelow).toBeGreaterThanOrEqual(100);
+  });
+});
+
+describe('tuneSingle', () => {
+  const shallow = { angles: [170, 70, 170], expected: 1 };
+  const jittery = { angles: [170, 40, 75, 45, 75, 45, 170], expected: 1 };
+
+  it('searches 1° bands only (no real hysteresis)', () => {
+    const t = tuneSingle([shallow]).thresholds;
+    expect(t.extendedAbove - t.flexedBelow).toBe(1);
+  });
+  it('reports the MAE of the band it picks', () => {
+    const { thresholds, mae } = tuneSingle([shallow, jittery]);
+    const predicted = [shallow, jittery].map((t) => countReps(t.angles, thresholds));
+    expect(mae).toBe(Math.abs(predicted[0] - 1) / 2 + Math.abs(predicted[1] - 1) / 2);
+  });
+  it('is never better than the full search, which includes wider gaps', () => {
+    expect(tune([shallow, jittery], 1).mae).toBeLessThanOrEqual(tuneSingle([shallow, jittery]).mae);
   });
 });
 

@@ -1,7 +1,7 @@
 // Tunes thresholds on the train split of an eval run and reports them on the test split.
 // Usage: npm run tune -- eval-results/<run>.json
 import { readFile } from 'node:fs/promises';
-import { score, tune } from '../src/app/metrics.ts';
+import { score, tune, tuneSingle } from '../src/app/metrics.ts';
 import { countReps, EXERCISES } from '../src/app/rep-counter.ts';
 
 const file = process.argv[2];
@@ -20,8 +20,10 @@ for (const exercise of [...new Set(rows.map((r) => r.exercise))]) {
     continue;
   }
   const tuned = tune(train).thresholds; // never sees the test split
+  const single = tuneSingle(train).thresholds; // ablation: no hysteresis
   for (const [name, t] of [
     ['default', EXERCISES[exercise].thresholds],
+    ['single threshold', single],
     ['tuned', tuned],
   ]) {
     const on = (set) =>
