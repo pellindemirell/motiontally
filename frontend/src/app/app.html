@@ -1,75 +1,95 @@
 <main>
   <header>
-    <h1>MotionTally</h1>
-    <p>Kamerayla biceps curl tekrarlarını tarayıcıda sayar.</p>
+    <div class="title">
+      <h1>MotionTally</h1>
+      <button type="button" class="link" (click)="toggleLang()" [attr.lang]="lang() === 'tr' ? 'en' : 'tr'">
+        {{ t().switchLang }}
+      </button>
+    </div>
+    <p>{{ t().tagline }}</p>
   </header>
 
   @switch (state()) {
     @case ('idle') {
       <section class="card">
-        <p>Kameraya yan veya çapraz durun. Omuz, dirsek ve bilek kadrajda görünsün.</p>
-        <p class="note">
-          Görüntü tarayıcınızda işlenir, hiçbir yere yüklenmez ve kaydedilmez. Bu bir tıbbi veya
-          antrenörlük aracı değildir.
-        </p>
-        <button type="button" (click)="start()">Kamerayı başlat</button>
+        <fieldset>
+          <legend>{{ t().exercise }}</legend>
+          @for (id of exerciseIds; track id) {
+            <label class="choice">
+              <input type="radio" name="exercise" [value]="id" [checked]="exercise() === id" (change)="exercise.set(id)" />
+              {{ t().exercises[id] }}
+            </label>
+          }
+        </fieldset>
+        <p>{{ t().setup[exercise()] }}</p>
+        <label class="choice">
+          <input type="checkbox" [checked]="speak()" (change)="speak.set(!speak())" />
+          {{ t().speak }}
+        </label>
+        <div class="actions">
+          <button type="button" (click)="startCamera()">{{ t().startCamera }}</button>
+          <button type="button" class="secondary" (click)="fileInput.click()">{{ t().chooseVideo }}</button>
+          @if (sampleAvailable()) {
+            <button type="button" class="secondary" (click)="startSample()">{{ t().trySample }}</button>
+          }
+          <input #fileInput type="file" accept="video/*" hidden (change)="onFileChosen($event)" data-testid="file-input" />
+        </div>
+        <p class="note">{{ t().privacy }}</p>
       </section>
     }
     @case ('loading') {
-      <section class="card" role="status">Model ve kamera hazırlanıyor…</section>
+      <section class="card" role="status">{{ t().loading }}</section>
     }
     @case ('error') {
       <section class="card error" role="alert">
         <p>{{ error() }}</p>
-        <button type="button" (click)="start()">Tekrar dene</button>
+        <button type="button" (click)="reset()">{{ t().back }}</button>
       </section>
     }
     @case ('summary') {
       @if (summary(); as s) {
         <section class="card" aria-labelledby="summary-title">
-          <h2 id="summary-title">Seans özeti</h2>
+          <h2 id="summary-title">{{ t().summary }} · {{ t().exercises[s.exercise] }}</h2>
           <dl>
-            <dt>Tekrar</dt>
+            <dt>{{ t().reps }}</dt>
             <dd data-testid="summary-reps">{{ s.reps }}</dd>
-            <dt>Süre</dt>
-            <dd>{{ s.seconds | number: '1.0-0' }} sn</dd>
-            <dt>Hareket aralığı</dt>
+            <dt>{{ t().duration }}</dt>
+            <dd>{{ s.seconds | number: '1.0-0' }} {{ t().seconds }}</dd>
+            <dt>{{ t().range }}</dt>
             <dd>
               @if (s.minAngle !== null && s.maxAngle !== null) {
                 {{ s.minAngle | number: '1.0-0' }}° – {{ s.maxAngle | number: '1.0-0' }}°
               } @else {
-                Kol algılanmadı
+                {{ t().notDetected }}
               }
             </dd>
-            <dt>İşlenen kare hızı</dt>
+            <dt>{{ t().speed }}</dt>
             <dd>{{ s.fps | number: '1.0-1' }} FPS · p95 {{ s.p95Ms | number: '1.0-1' }} ms</dd>
           </dl>
-          <button type="button" (click)="start()">Yeniden başla</button>
+          <button type="button" (click)="reset()">{{ t().restart }}</button>
         </section>
       }
     }
   }
 
   <section class="stage" [hidden]="state() !== 'running'">
-    <div class="viewport">
+    <div class="viewport" [class.mirrored]="source() === 'camera'">
       <video #video playsinline muted></video>
       <canvas #canvas aria-hidden="true"></canvas>
     </div>
     <div class="hud" aria-live="polite">
       <div class="stat">
-        <span class="label">Tekrar</span>
+        <span class="label">{{ t().reps }}</span>
         <span class="value" data-testid="reps">{{ reps() }}</span>
       </div>
       <div class="stat">
-        <span class="label">Dirsek açısı</span>
+        <span class="label">{{ t().angle }}</span>
         <span class="value">{{ angle() === null ? '—' : (angle() | number: '1.0-0') + '°' }}</span>
       </div>
     </div>
     @if (waiting()) {
-      <p class="warning" role="status" data-testid="waiting">
-        Kol net görünmüyor. Omuz, dirsek ve bilek kadrajda olsun; sayım bekliyor.
-      </p>
+      <p class="warning" role="status" data-testid="waiting">{{ t().waiting[exercise()] }}</p>
     }
-    <button type="button" (click)="finish()">Bitir</button>
+    <button type="button" (click)="finish()">{{ t().finish }}</button>
   </section>
 </main>

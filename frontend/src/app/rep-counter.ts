@@ -82,7 +82,10 @@ export class RepCounter {
   minAngle: number | null = null;
   maxAngle: number | null = null;
 
-  constructor(readonly thresholds: Thresholds = EXERCISES.curl.thresholds) {
+  readonly thresholds: Thresholds;
+
+  constructor(thresholds: Thresholds = EXERCISES.curl.thresholds) {
+    this.thresholds = thresholds;
     if (thresholds.flexedBelow >= thresholds.extendedAbove) {
       throw new Error('flexedBelow must be lower than extendedAbove');
     }

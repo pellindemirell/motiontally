@@ -24,13 +24,27 @@ button {
   color: #fff;
   cursor: pointer;
 }
-button:focus-visible {
+button.secondary {
+  background: #fff;
+  color: #0f172a;
+  border: 1px solid #0f172a;
+}
+button.link {
+  background: none;
+  color: #1d4ed8;
+  padding: 0.25rem 0.5rem;
+  text-decoration: underline;
+}
+button:focus-visible,
+input:focus-visible {
   outline: 3px solid #2563eb;
   outline-offset: 2px;
 }
 .viewport {
   position: relative;
-  /* Mirror like a selfie camera; video and overlay flip together. */
+}
+/* Mirror the live camera like a selfie view; video and overlay flip together. */
+.viewport.mirrored {
   transform: scaleX(-1);
 }
 .viewport video,
@@ -71,4 +85,33 @@ dl {
 }
 dd {
   margin: 0;
+}
+header .title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 0.5rem;
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+legend {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 0.5rem;
 }

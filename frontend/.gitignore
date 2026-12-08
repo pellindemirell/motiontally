@@ -46,3 +46,8 @@ Thumbs.db
 # Playwright
 /test-results
 /playwright-report
+
+# Evaluation videos are personal data: never commit them
+/eval-data/*
+!/eval-data/README.md
+!/eval-data/labels.example.csv
