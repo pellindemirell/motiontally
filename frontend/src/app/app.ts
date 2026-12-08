@@ -1,7 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, ElementRef, OnDestroy, signal, viewChild } from '@angular/core';
 import type { PoseLandmarker } from '@mediapipe/tasks-vision';
-import { CurlCounter, elbowAngle, pickArm } from './curl-counter';
+import { EXERCISES, jointAngle, pickLimb, RepCounter } from './rep-counter';
 
 type State = 'idle' | 'loading' | 'running' | 'error' | 'summary';
 
@@ -56,7 +56,7 @@ export class App implements OnDestroy {
   private lastVideoTime = -1;
   private startedAt = 0;
   private inferenceMs: number[] = [];
-  private readonly counter = new CurlCounter();
+  private readonly counter = new RepCounter(EXERCISES.curl.thresholds);
 
   async start(): Promise<void> {
     this.state.set('loading');
@@ -135,10 +135,10 @@ export class App implements OnDestroy {
 
   private onFrame(video: HTMLVideoElement, landmarks: { x: number; y: number; visibility?: number }[] | undefined): void {
     const w = video.videoWidth, h = video.videoHeight;
-    const arm = pickArm(landmarks, MIN_VISIBILITY);
+    const arm = pickLimb(landmarks, EXERCISES.curl.joints, MIN_VISIBILITY);
     // Angles need pixel space: normalized x and y have different scales on non-square video.
     const px = (pt: { x: number; y: number }) => ({ x: pt.x * w, y: pt.y * h });
-    const angle = arm ? elbowAngle(px(arm.shoulder), px(arm.elbow), px(arm.wrist)) : null;
+    const angle = arm ? jointAngle(px(arm.points[0]), px(arm.points[1]), px(arm.points[2])) : null;
 
     this.counter.update(angle);
     this.reps.set(this.counter.reps);
@@ -162,7 +162,7 @@ export class App implements OnDestroy {
       ctx.strokeStyle = '#22c55e';
       ctx.lineWidth = 8;
       ctx.beginPath();
-      for (const pt of [arm.shoulder, arm.elbow, arm.wrist]) ctx.lineTo(pt.x * w, pt.y * h);
+      for (const pt of arm.points) ctx.lineTo(pt.x * w, pt.y * h);
       ctx.stroke();
     }
   }
