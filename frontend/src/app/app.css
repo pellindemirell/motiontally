@@ -1,0 +1,74 @@
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+header p,
+.note {
+  color: #475569;
+}
+.card {
+  padding: 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+}
+.error {
+  border-color: #dc2626;
+}
+button {
+  font: inherit;
+  padding: 0.6rem 1.2rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: #0f172a;
+  color: #fff;
+  cursor: pointer;
+}
+button:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+.viewport {
+  position: relative;
+  /* Mirror like a selfie camera; video and overlay flip together. */
+  transform: scaleX(-1);
+}
+.viewport video,
+.viewport canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.viewport canvas {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.hud {
+  display: flex;
+  gap: 2rem;
+  margin: 0.75rem 0;
+}
+.stat .label {
+  display: block;
+  font-size: 0.85rem;
+  color: #475569;
+}
+.stat .value {
+  font-size: 2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.warning {
+  padding: 0.5rem 0.75rem;
+  background: #fef3c7;
+  border-radius: 0.4rem;
+}
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+}
+dd {
+  margin: 0;
+}

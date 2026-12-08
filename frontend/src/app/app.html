@@ -1,4 +1,75 @@
 <main>
-  <h1>MotionTally</h1>
-  <p>Kamerayla biceps curl tekrarlarını tarayıcıda sayar.</p>
+  <header>
+    <h1>MotionTally</h1>
+    <p>Kamerayla biceps curl tekrarlarını tarayıcıda sayar.</p>
+  </header>
+
+  @switch (state()) {
+    @case ('idle') {
+      <section class="card">
+        <p>Kameraya yan veya çapraz durun. Omuz, dirsek ve bilek kadrajda görünsün.</p>
+        <p class="note">
+          Görüntü tarayıcınızda işlenir, hiçbir yere yüklenmez ve kaydedilmez. Bu bir tıbbi veya
+          antrenörlük aracı değildir.
+        </p>
+        <button type="button" (click)="start()">Kamerayı başlat</button>
+      </section>
+    }
+    @case ('loading') {
+      <section class="card" role="status">Model ve kamera hazırlanıyor…</section>
+    }
+    @case ('error') {
+      <section class="card error" role="alert">
+        <p>{{ error() }}</p>
+        <button type="button" (click)="start()">Tekrar dene</button>
+      </section>
+    }
+    @case ('summary') {
+      @if (summary(); as s) {
+        <section class="card" aria-labelledby="summary-title">
+          <h2 id="summary-title">Seans özeti</h2>
+          <dl>
+            <dt>Tekrar</dt>
+            <dd data-testid="summary-reps">{{ s.reps }}</dd>
+            <dt>Süre</dt>
+            <dd>{{ s.seconds | number: '1.0-0' }} sn</dd>
+            <dt>Hareket aralığı</dt>
+            <dd>
+              @if (s.minAngle !== null && s.maxAngle !== null) {
+                {{ s.minAngle | number: '1.0-0' }}° – {{ s.maxAngle | number: '1.0-0' }}°
+              } @else {
+                Kol algılanmadı
+              }
+            </dd>
+            <dt>İşlenen kare hızı</dt>
+            <dd>{{ s.fps | number: '1.0-1' }} FPS · p95 {{ s.p95Ms | number: '1.0-1' }} ms</dd>
+          </dl>
+          <button type="button" (click)="start()">Yeniden başla</button>
+        </section>
+      }
+    }
+  }
+
+  <section class="stage" [hidden]="state() !== 'running'">
+    <div class="viewport">
+      <video #video playsinline muted></video>
+      <canvas #canvas aria-hidden="true"></canvas>
+    </div>
+    <div class="hud" aria-live="polite">
+      <div class="stat">
+        <span class="label">Tekrar</span>
+        <span class="value" data-testid="reps">{{ reps() }}</span>
+      </div>
+      <div class="stat">
+        <span class="label">Dirsek açısı</span>
+        <span class="value">{{ angle() === null ? '—' : (angle() | number: '1.0-0') + '°' }}</span>
+      </div>
+    </div>
+    @if (waiting()) {
+      <p class="warning" role="status" data-testid="waiting">
+        Kol net görünmüyor. Omuz, dirsek ve bilek kadrajda olsun; sayım bekliyor.
+      </p>
+    }
+    <button type="button" (click)="finish()">Bitir</button>
+  </section>
 </main>

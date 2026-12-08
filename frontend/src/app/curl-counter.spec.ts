@@ -26,8 +26,8 @@ describe('elbowAngle', () => {
 });
 
 describe('pickArm', () => {
-  const visible = [p(0, 0, 0.9), p(0, 1, 0.9), p(0, 2, 0.9)];
-  const hidden = [p(0, 0, 0.2), p(0, 1, 0.2), p(0, 2, 0.2)];
+  const visible = [p(0.5, 0.2, 0.9), p(0.5, 0.4, 0.9), p(0.5, 0.6, 0.9)];
+  const hidden = [p(0.5, 0.2, 0.2), p(0.5, 0.4, 0.2), p(0.5, 0.6, 0.2)];
 
   it('picks the arm whose weakest point is more visible', () => {
     expect(pickArm(pose(hidden, visible), 0.5)?.side).toBe('right');
@@ -35,6 +35,10 @@ describe('pickArm', () => {
   });
   it('returns null when neither arm passes the visibility threshold', () => {
     expect(pickArm(pose(hidden, hidden), 0.5)).toBeNull();
+  });
+  it('rejects an arm with a point outside the frame', () => {
+    const cutOff = [p(0.5, 0.5, 0.9), p(0.5, 0.8, 0.9), p(0.5, 1.2, 0.9)];
+    expect(pickArm(pose(cutOff, hidden), 0.5)).toBeNull();
   });
   it('returns null for a missing pose', () => {
     expect(pickArm(undefined, 0.5)).toBeNull();

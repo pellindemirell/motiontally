@@ -29,14 +29,19 @@ export function elbowAngle(shoulder: Point, elbow: Point, wrist: Point): number 
   return (Math.acos(cos) * 180) / Math.PI;
 }
 
-/** The better-visible arm, or null if its weakest point is below minVisibility. */
+/**
+ * The better-visible arm from normalized (0–1) landmarks, or null if its weakest
+ * point is below minVisibility or any of its points is outside the frame.
+ */
 export function pickArm(landmarks: Point[] | undefined, minVisibility: number): Arm | null {
   if (!landmarks) return null;
   let best: { arm: Arm; score: number } | null = null;
   for (const side of ['left', 'right'] as const) {
     const [s, e, w] = ARM_INDICES[side].map((i) => landmarks[i]);
     if (!s || !e || !w) continue;
-    const score = Math.min(s.visibility ?? 0, e.visibility ?? 0, w.visibility ?? 0);
+    // Normalized coords outside 0–1 are guesses beyond the frame edge.
+    const inFrame = [s, e, w].every((pt) => pt.x >= 0 && pt.x <= 1 && pt.y >= 0 && pt.y <= 1);
+    const score = inFrame ? Math.min(s.visibility ?? 0, e.visibility ?? 0, w.visibility ?? 0) : 0;
     if (!best || score > best.score) best = { arm: { side, shoulder: s, elbow: e, wrist: w }, score };
   }
   return best && best.score >= minVisibility ? best.arm : null;
