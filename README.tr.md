@@ -81,7 +81,7 @@ npm run test:coverage   # test kapsamıyla birlikte
 npm run e2e             # uçtan uca testler (Playwright + axe)
 ```
 
-CI (GitHub Actions) her push'ta bunların hepsini ve bir Lighthouse denetimini çalıştırır. Bağımlılıkları Dependabot güncel tutar.
+CI (GitHub Actions) her push'ta bunların hepsini ve bir Lighthouse denetimini çalıştırır.
 
 ## Sınırlamalar
 

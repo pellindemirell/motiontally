@@ -12,7 +12,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Turkish and English UI, optional spoken rep counts.
 - Evaluation tooling: `npm run eval` (MAE, exact, within ±1 on labelled clips) and `npm run tune` (threshold search on train, report on test).
 - Content-Security-Policy that blocks requests to other origins.
-- Unit tests, Playwright end-to-end tests with axe accessibility checks, CI with lint, format, coverage and Lighthouse; Dependabot.
+- Unit tests, Playwright end-to-end tests with axe accessibility checks, CI with lint, format, coverage and Lighthouse.
 - Method note, architecture decision records, English and Turkish READMEs, Cloudflare Workers configuration.
 
 ### Not yet done

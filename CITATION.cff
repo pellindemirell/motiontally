@@ -1,11 +1,9 @@
-# TODO(owner): replace the author placeholder with the real name before making the repository public.
 cff-version: 1.2.0
 message: If you use this software, please cite it as below.
 title: 'MotionTally: explainable, in-browser exercise repetition counting'
 type: software
 authors:
-  - given-names: TODO
-    family-names: TODO
+  - alias: pellindemirell
 repository-code: https://github.com/pellindemirell/motiontally
 abstract: >-
   A browser-only web app that counts biceps curls and squats from a camera or a video file,

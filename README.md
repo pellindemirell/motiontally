@@ -91,7 +91,7 @@ npm run e2e                      # end-to-end tests (Playwright + axe)
 
 - **Unit tests:** angle maths, limb selection and frame checks, full, half and jittery reps, a flexed start, pausing, every exercise definition, metrics, threshold search, label parsing, error messages, language switching. Coverage of the counting core is 98–100%.
 - **End-to-end tests:** a camera session with Chromium's fake camera, a video file processed to the end, an unplayable file, a denied permission, language switching, WCAG 2.1 AA checks with axe, and the Content-Security-Policy.
-- **CI** (GitHub Actions) runs all of the above plus a Lighthouse audit on every push; Dependabot keeps dependencies current.
+- **CI** (GitHub Actions) runs all of the above plus a Lighthouse audit on every push.
 
 ## Project structure
 
